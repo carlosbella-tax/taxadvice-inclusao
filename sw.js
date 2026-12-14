@@ -1,5 +1,5 @@
 // TaxAdvice - Inclusao IBS CBS IS: permite instalar como programa e abrir mesmo com internet instavel.
-const CACHE='taxadvice-inclusao-20261214-222649';
+const CACHE='taxadvice-inclusao-20261214-508480';
 const BASICOS=['./','manifest.webmanifest','icone-192.png','icone-512.png','favicon.ico'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(BASICOS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

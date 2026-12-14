@@ -1144,7 +1144,7 @@ $('btXls').onclick=()=>{
  const blob=xlsx([{nome:'OPERAÇÃO POR UF',cab,linhas:lin,tipos,larg,tabela:true},{nome:'Notas utilizadas',cab:cabNotas,linhas:linNotas,tabela:true,tipos:['','','','','','','','','',''],larg:[16,22,16,42,22,14,14,58,48,40]},{nome:'Resumo',tabela:true,cab:['Item','Valor'],linhas:res,tipos:['','R$'],larg:[42,60]}]);
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Operacao_por_UF_inclusao_IBS_CBS_IS_'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)};
 /* ================= PDF ================= */
-function emissorImpressao(){const u=window.__inclusaoUsuario;if(!u)return '';const d=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||''));return m?m[3]+'/'+m[2]+'/'+m[1]:''};return '<span class="emissor-imp">Emitido por: '+esc(u.nome)+(u.organizacao?' · '+esc(u.organizacao):'')+' · '+esc(u.email)+(u.fim?' · acesso válido até '+d(u.fim):'')+'</span>'}
+function emissorImpressao(){const u=window.__inclusaoUsuario;if(!u)return '';const d=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||''));return m?m[3]+'/'+m[2]+'/'+m[1]:''};return '<span class="emissor-imp">Preparado por: '+esc(u.nome)+(u.organizacao?' · '+esc(u.organizacao):'')+' · '+esc(u.email)+(u.fim?' · acesso válido até '+d(u.fim):'')+'</span>'}
 function grafMovimentoAnual(L){
  const ent=dadosPorMovimentoInclusao(L,'ent'),sai=dadosPorMovimentoInclusao(L,'sai');
  const anos=ent.map(r=>r.ano),max=Math.max(1,...ent.map(r=>r.icmsNovo),...sai.map(r=>r.icmsNovo)),W=840,H=280,gw=W/anos.length,base=H-30,top=70;
@@ -1450,9 +1450,10 @@ nav .nav-adm{background:var(--orange);color:#fff;font-weight:800;justify-content
   if(r.error){bloquear(true);mostrarPasso(1);aviso(msg,'Não foi possível verificar o acesso agora. Confira a internet e tente novamente.','erro');return false}
   if(!r.data){guardarEmail('');perfilAtual=null;window.__inclusaoUsuario=undefined;bloquear(true);mostrarPasso(1);aviso(msg,silencioso?'Seu acesso não está mais liberado ou o período de utilização terminou. Fale com o administrador.':'Este e-mail não está liberado ou o período de utilização não está vigente. Fale com o administrador.','erro');return false}
   guardarEmail(email);
-  var nome=nomeDoEmail(email);
-  perfilAtual={nome:nome,email:email,organizacao:'',perfil:'usuario',inicio:null,fim:null,soEmail:true};
-  window.__inclusaoUsuario=Object.freeze({nome:nome,email:email,organizacao:'',inicio:null,fim:null,admin:false});
+  var pf=null;try{var rp=await sb.rpc('inclusao_perfil_por_email',{p_email:email});if(!rp.error&&rp.data&&rp.data[0])pf=rp.data[0]}catch(_){}
+  var nome=(pf&&pf.nome&&String(pf.nome).trim())||nomeDoEmail(email),org=(pf&&pf.organizacao)||'',ini=(pf&&pf.inicio)||null,fim=(pf&&pf.fim)||null;
+  perfilAtual={nome:nome,email:email,organizacao:org,perfil:'usuario',inicio:ini,fim:fim,soEmail:true};
+  window.__inclusaoUsuario=Object.freeze({nome:nome,email:email,organizacao:org,inicio:ini,fim:fim,admin:false});
   document.body.classList.add('perfil-usuario');
   aviso(msg,'');bloquear(false);mostrarAdm();
   var ue=$a('umEncerrar');if(ue)ue.hidden=true;
@@ -1759,6 +1760,7 @@ th{background:#eef3f3;color:#2c4a4c}
 .um-item.primario,.adm-bt.primario{color:#1c1c1a}
 }
 </style>
+<style>.ta-preparado{font-size:13.5px;font-weight:600;color:#3e5a5c;margin:2px 0 0}@media print{.ta-preparado{display:none}}</style>
 <script>
 (function(){
   function iniciais(n){n=String(n||'').trim();if(!n)return '';var p=n.split(/[\s@._-]+/).filter(Boolean);return ((p[0]||'')[0]+((p.length>1?p[p.length-1]:'')[0]||'')).toUpperCase()}
@@ -1774,6 +1776,8 @@ th{background:#eef3f3;color:#2c4a4c}
     var ult=null;
     function atualizar(){
       var u=window.__inclusaoUsuario,ch=u?(u.nome+'|'+u.organizacao+'|'+u.admin):'';if(ch===ult)return;ult=ch;
+      var tp=document.getElementById('taPreparado');if(!tp){var h1=document.getElementById('titulo');if(h1){tp=document.createElement('div');tp.id='taPreparado';tp.className='ta-preparado';h1.insertAdjacentElement('afterend',tp)}}
+      if(tp){if(u){tp.textContent='Preparado por: '+u.nome+(u.organizacao?' · '+u.organizacao:'');tp.hidden=false}else{tp.textContent='';tp.hidden=true}}
       var av=bt.querySelector('.ta-av'),nb=bt.querySelector('b'),sm=bt.querySelector('small'),top=document.querySelector('#usuarioBt .um-ico');
       if(u){var ini=iniciais(u.nome)||'?';av.textContent=ini;nb.textContent=u.nome;sm.textContent=(u.organizacao||'')+(u.admin?(u.organizacao?' · ':'')+'Administrador':'');bt.hidden=false;if(top)top.textContent=ini}
       else{av.textContent='';nb.textContent='Administração';sm.textContent='Somente para o administrador';av.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';if(top)top.innerHTML='&#128100;'}
