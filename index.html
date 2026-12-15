@@ -453,7 +453,7 @@ body.projecao-integral #v-projecao .sec{padding:14px 16px}
   <section class="vista" id="v-exclusao">
    <div class="sec">
     <h2>INCLUSÃO DE IBS, CBS E IS NA BASE DE ICMS E ISS</h2>
-    <p class="nota" style="margin-top:8px">UFs atualmente parametrizadas no cenário de inclusão de IBS e CBS na base de ICMS (premissa sujeita a validação jurídica): <strong>AL ▲</strong> <strong>DF ▲</strong> <strong>MG ▲</strong> <strong>PE ▲</strong> <strong>PR ▲</strong> <strong>PI ▲</strong> <strong>RS ▲</strong> <strong>SC ▲</strong> <strong>SP ▲</strong>. O cálculo usa a UF de origem; confira as regras de cada operação e UF. O informativo analisado apresenta divergências para DF e não confirma PI e SC; ES e RO não estão parametrizados. ISS e IS exigem análise própria.</p>
+    <p class="nota" style="margin-top:8px">UFs com posicionamento formal pela inclusão de IBS e CBS na base do ICMS a partir de 2027 (premissa sujeita a validação jurídica): <strong>AL ▲</strong> <strong>DF ▲</strong> <strong>ES ▲</strong> <strong>MG ▲</strong> <strong>PE ▲</strong> <strong>PR ▲</strong> <strong>SP ▲</strong>. Nas demais UFs a inclusão é calculada em modo preventivo (coluna “Situação da UF na inclusão”). O cálculo usa a UF de origem da nota. Em 2026 (ano-teste) não há inclusão. ISS e IS exigem análise própria.</p>
    </div>
    <div class="kpis" id="kpis"></div>
    <div id="painelAnualInclusao"></div>
@@ -1020,7 +1020,7 @@ async function carregar(files){
 }
 $('btArq').onclick=()=>$('arq').click();$('btPasta').onclick=()=>$('pasta').click();
 $('arq').onchange=e=>{carregar(e.target.files);e.target.value=''};$('pasta').onchange=e=>{carregar(e.target.files);e.target.value=''};
-$('btLimpar').onclick=()=>{if(S.docs.length&&!confirm('Limpar todos os XMLs carregados e restaurar os parâmetros?'))return;cancelarConsultaCnpj();nomeAutomatico='';cnpjNomeAutomatico='';$('dadosConsultaCnpj').textContent='';$('msgConsultaCnpj').textContent=mensagemCnpjPadrao;S.docs=[];S.itens=[];S.cancel=new Set();S.erros=[];S.arquivos=0;S.filtro='todos';S.busca='';S.pag=0;S.todas=false;S.ocultaFormula=false;S.colf={};PJ.itens='todos';PJ.ano=2027;PJ.estendido=false;PJ.detalhes=false;TRIB=JSON.parse(JSON.stringify(TRIB0));$('empresa').value='';$('cnpj').value='';$('periodo').value='';$('regime').value='';$('ufDestFiltro').value='';$('ano').value='';$('fonte').value='xml';$('modo').value='doc';$('busca').value='';['empresa','cnpj','ano','fonte','modo','trib'].forEach(k=>localStorage.removeItem(chaveMemoria(k)));$('barra').style.width='0';$('msgCarga').textContent='Nenhum arquivo carregado. Informações e parâmetros restaurados.';$('errosBox').hidden=true;status();render()};
+$('btLimpar').onclick=()=>{if(S.docs.length&&!confirm('Limpar todos os XMLs carregados e restaurar os parâmetros?'))return;cancelarConsultaCnpj();nomeAutomatico='';cnpjNomeAutomatico='';$('dadosConsultaCnpj').textContent='';$('msgConsultaCnpj').textContent=mensagemCnpjPadrao;S.docs=[];S.itens=[];S.cancel=new Set();S.erros=[];S.arquivos=0;S.filtro='todos';S.busca='';S.pag=0;S.todas=false;S.ocultaFormula=false;S.colf={};PJ.itens='todos';PJ.ano=2027;PJ.estendido=false;PJ.detalhes=false;TRIB=JSON.parse(JSON.stringify(TRIB0));$('empresa').value='';$('cnpj').value='';$('periodo').value='';$('regime').value='';$('ufDestFiltro').value='';$('ano').value='2027';$('fonte').value='xml';$('modo').value='doc';$('busca').value='';['empresa','cnpj','ano','fonte','modo','trib'].forEach(k=>localStorage.removeItem(chaveMemoria(k)));$('barra').style.width='0';$('msgCarga').textContent='Nenhum arquivo carregado. Informações e parâmetros restaurados.';$('errosBox').hidden=true;status();render()};
 const drop=$('drop');
 drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('on')});drop.addEventListener('dragleave',()=>drop.classList.remove('on'));
 drop.addEventListener('drop',async e=>{e.preventDefault();drop.classList.remove('on');const out=[];const ler=async en=>{if(en.isFile)out.push(await new Promise(r=>en.file(r)));else if(en.isDirectory){const rd=en.createReader();let lote;do{lote=await new Promise(r=>rd.readEntries(r));for(const x of lote)await ler(x)}while(lote.length)}};
@@ -1201,7 +1201,7 @@ $('btPdf').onclick=()=>{const p=par(),empresa=$('empresa').value.trim()||'Empres
 /* ================= início ================= */
 $('ano').innerHTML=ANOS.map(a=>'<option>'+a+'</option>').join('');
 ['ano','fonte','modo'].forEach(id=>{const v=localStorage.getItem(chaveMemoria(id));if(v!=null)$(id).value=v});$('empresa').value='';$('cnpj').value='';
-if(!localStorage.getItem(chaveMemoria('ano')))$('ano').value='';
+if(!localStorage.getItem(chaveMemoria('ano')))$('ano').value='2027';
 status();
 })();
 </script>
@@ -1663,6 +1663,7 @@ nav .nav-adm{background:var(--orange);color:#fff;font-weight:800;justify-content
 <!-- ACESSO INCLUSAO: fim -->
 <script>if(window.__trimNativo){String.prototype.trim=window.__trimNativo;window.parseFloat=Number.parseFloat=window.__pfNativo;window.parseInt=Number.parseInt=window.__piNativo}</script>
 <style id="taSomenteAdm">#umVincular,#vincTela,[data-adm-conv]{display:none!important}</style>
+<script>/* Aviso do ano-teste 2026 */(function(){function av(){var s=document.getElementById('ano');if(!s)return;var a=document.getElementById('avisoAno2026');if(!a){a=document.createElement('div');a.id='avisoAno2026';a.setAttribute('role','status');a.style.cssText='margin:8px 0 0;padding:10px 14px;border-radius:10px;background:#fff4e5;border:1px solid #f7c58a;color:#7a3e00;font-size:13.5px;flex:1 0 100%';a.textContent='2026 é o ano-teste: o IBS (0,1%) e a CBS (0,9%) são só informativos e não entram na base do ICMS, por isso o impacto do ano selecionado é zero. Escolha 2027 ou um ano seguinte em “Ano das alíquotas” para ver o impacto da inclusão.';var l=s.closest('label');(l&&l.parentNode?l.parentNode:document.body).appendChild(a)}a.hidden=String(s.value||'2026')!=='2026'}document.addEventListener('change',function(e){if(e.target&&e.target.id==='ano')av()});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',av);else av();setTimeout(av,500)})();</script>
 
 <!-- Instalar como programa (PWA) -->
 <style>
